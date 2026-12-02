@@ -1449,6 +1449,14 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
     .x-dr__grp[data-cat="6"] .x-dr__gn { background: var(--fo-c6); color: #fff; }
     .x-dr__grp[data-cat="7"] .x-dr__gn { background: var(--fo-c7); color: #fff; }
     .x-dr__grp[data-cat="8"] .x-dr__gn { background: var(--fo-c8); color: #fff; }
+    .x-catwrap { display: grid; gap: 6px; align-content: start; }
+    .x-reset {
+      justify-self: start; min-height: 44px; padding: 12px 16px; border-radius: var(--r-pill);
+      font: var(--type-tag); color: var(--text-secondary); background: transparent;
+      border: 1px solid var(--fill-tertiary); cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .x-reset:hover { color: var(--text-primary); }
+    .x-reset.is-arm { color: var(--fo-c8); border-color: var(--fo-c8); }
     h1, .head h2 { letter-spacing: -0.035em; }
     @keyframes fo-in { from { opacity: 0 } to { opacity: 1 } }
     main > section.is-on { animation: fo-in 240ms var(--ease-out) both; }
@@ -5282,10 +5290,28 @@ tr.is-highlight > :last-child { box-shadow: 12px 0 var(--fill-tertiary); }
         var map = $("#course-map"), ch = "";
         cats.forEach(function (c) {
           var counts = LEVELS.map(function (L) { var k = c.lessons.filter(function (it) { return it.level === L; }).length; return k ? '<span class="x-lvl" data-level="' + L + '">' + k + " " + L + "</span>" : ""; }).join("");
-          ch += '<a class="x-catcard" href="#' + c.items[0].key + '" data-go="' + c.items[0].key + '" data-cat="' + c.n + '"><span class="x-catcard__n">Category ' + c.n + " · " + c.lessons.length + " lessons + quiz</span><strong>" + esc(c.name) + '</strong><span class="x-catcard__d">' + esc(c.sub) + '</span><span class="x-catcard__m"><span class="x-catcard__c">Tried <b>0</b> of ' + c.lessons.length + "</span>" + counts + '</span><span class="x-track"><i></i></span></a>';
+          ch += '<div class="x-catwrap"><a class="x-catcard" href="#' + c.items[0].key + '" data-go="' + c.items[0].key + '" data-cat="' + c.n + '"><span class="x-catcard__n">Category ' + c.n + " · " + c.lessons.length + " lessons + quiz</span><strong>" + esc(c.name) + '</strong><span class="x-catcard__d">' + esc(c.sub) + '</span><span class="x-catcard__m"><span class="x-catcard__c">Tried <b>0</b> of ' + c.lessons.length + "</span>" + counts + '</span><span class="x-track"><i></i></span></a><button class="x-reset" type="button" data-reset="' + c.n + '">Reset</button></div>';
         });
         map.innerHTML = ch;
         cats.forEach(function (c) { c.card = $('.x-catcard[data-cat="' + c.n + '"]', map); });
+        cats.forEach(function (c) {
+          c.reset = $('.x-reset[data-reset="' + c.n + '"]', map);
+          var armT = 0;
+          c.reset.addEventListener("click", function () {
+            if (armT) {
+              clearTimeout(armT); armT = 0;
+              c.items.forEach(function (it) { it.tried = false; });
+              paint(); saveProg();
+              c.reset.classList.remove("is-arm"); c.reset.textContent = "Reset";
+              return;
+            }
+            c.reset.classList.add("is-arm"); c.reset.textContent = "Clear these?";
+            armT = setTimeout(function () {
+              armT = 0;
+              c.reset.classList.remove("is-arm"); c.reset.textContent = "Reset";
+            }, 3500);
+          });
+        });
 
         /* Progress, everywhere it shows */
         function paint() {
